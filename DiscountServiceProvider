@@ -1,0 +1,39 @@
+<?php
+
+namespace Owner\UserDiscounts;
+
+use Illuminate\Support\ServiceProvider;
+use Owner\UserDiscounts\Services\DiscountService;
+
+class DiscountServiceProvider extends ServiceProvider
+{
+    public function register()
+    {
+        $this->mergeConfigFrom(
+            __DIR__.'/../config/userdiscounts.php', 'userdiscounts'
+        );
+        
+        // Register the DiscountService as singleton
+        $this->app->singleton(DiscountService::class, function ($app) {
+            return new DiscountService();
+        });
+        
+        // Register facade if needed
+        $this->app->bind('discount', function ($app) {
+            return $app->make(DiscountService::class);
+        });
+    }
+
+    public function boot()
+    {
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__.'/../database/migrations' => database_path('migrations'),
+            ], 'user-discounts-migrations');
+
+            $this->publishes([
+                __DIR__.'/../config/userdiscounts.php' => config_path('userdiscounts.php'),
+            ], 'user-discounts-config');
+        }
+    }
+}
